@@ -1332,9 +1332,109 @@ button {
   transition: all 0.15s ease;
 }
 
-.btn-whatsapp:hover {
+.btn-whatsapp:hover:not(:disabled) {
   background: #1ebd58;
   transform: translateY(-1px);
+}
+
+.btn-whatsapp:disabled {
+  background: #94a3b8;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.qris-official-image {
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  object-fit: contain;
+}
+
+.qris-utility-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-qris-utility {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-qris-utility:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.proof-upload-box {
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.proof-upload-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.proof-file-input {
+  font-size: 12px;
+  color: #334155;
+}
+
+.proof-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.proof-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.proof-preview-img {
+  max-height: 180px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  object-fit: contain;
+}
+
+.proof-remove-btn {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
 }
 
 .btn-whatsapp-sm {

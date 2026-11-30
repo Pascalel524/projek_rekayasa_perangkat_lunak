@@ -226,22 +226,14 @@ export function formatWhatsAppMessage(order: PaymentHistoryItem, userEmail: stri
     .map((item) => `• ${item.name} x${item.qty} (${formatRupiah(item.price * item.qty)})`)
     .join('\n');
 
-  const greeting = order.storeOwner ? `Halo ${order.storeOwner} (${order.storeName}),` : `Halo ${order.storeName},`;
-
-  return `${greeting}
-Saya ingin mengonfirmasi pesanan & bukti pembayaran dari *KantinOnline*:
-
-🧾 *ID Pesanan:* #${order.id}
+  return `🧾 *ID Pesanan:* #${order.id}
 👤 *Pemesan:* ${userEmail ?? 'Mahasiswa'}
-📍 *Stand:* ${order.storeName}
 📅 *Waktu:* ${dateFormatted}
 
 📋 *Detail Menu Pesanan:*
 ${itemList}
 
 💰 *Total Pembayaran:* *${formatRupiah(order.total)}*
-💳 *Metode Pembayaran:* QRIS (${order.storeName})
-✅ *Status Pembayaran:* *LUNAS (BERHASIL)*
 
 Mohon pesanan segera diproses ya. Terima kasih banyak! 🙏`;
 }

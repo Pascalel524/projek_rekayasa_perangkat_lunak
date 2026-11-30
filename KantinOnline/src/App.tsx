@@ -60,7 +60,7 @@ export type PaymentHistoryItem = {
   storeOwner: string;
   storePhone: string;
   items: Array<{ name: string; qty: number; price: number; storeName?: string }>;
-  status: 'Menunggu Konfirmasi Penjual' | 'Berhasil';
+  status: 'Berhasil';
 };
 
 const emptyForm: FormState = {
@@ -83,10 +83,10 @@ export const STORES: Store[] = [
     emoji: '🌯',
     description: 'Kebab daging sapi, burger, dan hotdog dengan saus rempah khas.',
     owner: 'Ibu Yani',
-    location: 'Stand A01',
+    location: 'Kantin Utama - Stand #01',
     phone: '6281284647237',
     qrisNmid: 'ID1024346405326',
-    qrisImage: '/images/qris-ibu-yani.jpg'
+    qrisImage: '/images/qris-kantin-ibu-yani.jpg'
   },
   {
     id: 'store-2',
@@ -223,29 +223,27 @@ export function formatWhatsAppMessage(order: PaymentHistoryItem, userEmail: stri
   });
 
   const itemList = order.items
-    .map(
-      (item) =>
-        `• ${item.name}\n  ${item.qty} x ${formatRupiah(item.price)} = ${formatRupiah(item.price * item.qty)}`
-    )
+    .map((item) => `• ${item.name} x${item.qty} (${formatRupiah(item.price * item.qty)})`)
     .join('\n');
 
-  return `==============================
-*STRUK PESANAN KANTINONLINE*
-==============================
-🏪 *Nama Stand:* ${order.storeName}
-🧾 *ID Pesanan:* #${order.id}
-📅 *Waktu:* ${dateFormatted}
-👤 *Pemesan:* ${userEmail ?? 'Mahasiswa'}
-------------------------------
-📋 *Rincian Item:*
-${itemList}
-------------------------------
-💰 *Total Bayar:* *${formatRupiah(order.total)}*
-💳 *Metode:* QRIS (${order.storeName})
-⏳ *Status:* *MENUNGGU KONFIRMASI PENJUAL*
-==============================
+  const greeting = order.storeOwner ? `Halo ${order.storeOwner} (${order.storeName}),` : `Halo ${order.storeName},`;
 
-📌 *Catatan:* Mohon lampirkan/kirimkan *foto screenshot bukti transfer QRIS* di chat WhatsApp ini agar pesanan segera diproses oleh penjual. Terima kasih! 🙏`;
+  return `${greeting}
+Saya ingin mengonfirmasi pesanan & bukti pembayaran dari *KantinOnline*:
+
+🧾 *ID Pesanan:* #${order.id}
+👤 *Pemesan:* ${userEmail ?? 'Mahasiswa'}
+📍 *Stand:* ${order.storeName}
+📅 *Waktu:* ${dateFormatted}
+
+📋 *Detail Menu Pesanan:*
+${itemList}
+
+💰 *Total Pembayaran:* *${formatRupiah(order.total)}*
+💳 *Metode Pembayaran:* QRIS (${order.storeName})
+✅ *Status Pembayaran:* *LUNAS (BERHASIL)*
+
+Mohon pesanan segera diproses ya. Terima kasih banyak! 🙏`;
 }
 
 export function openWhatsApp(order: PaymentHistoryItem, userEmail: string | null) {
@@ -398,34 +396,6 @@ function MainKantinApp({
 
   // Completed receipt modal state with direct WhatsApp button
   const [receiptModal, setReceiptModal] = useState<PaymentHistoryItem | null>(null);
-  const [copiedAmount, setCopiedAmount] = useState(false);
-  const [paymentProofPreview, setPaymentProofPreview] = useState<string | null>(null);
-
-  const handleCopyAmount = async (amount: number) => {
-    try {
-      await navigator.clipboard.writeText(String(amount));
-      setCopiedAmount(true);
-      setSuccessPopup(`Nominal ${formatRupiah(amount)} berhasil disalin!`);
-      window.setTimeout(() => setCopiedAmount(false), 2500);
-    } catch {
-      setSuccessPopup(`Silakan salin nominal manual: ${amount}`);
-    }
-  };
-
-  const handleProofUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) {
-      setPaymentProofPreview(null);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPaymentProofPreview(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
 
   const categories = ['Semua', ...Array.from(new Set(STORES.map((store) => store.category)))];
 
@@ -616,7 +586,7 @@ function MainKantinApp({
             user_id: userId,
             total_price: total,
             payment_method: 'QRIS',
-            payment_status: 'PENDING'
+            payment_status: 'SUCCESS'
           })
           .select('id')
           .single();
@@ -650,7 +620,7 @@ function MainKantinApp({
         price: item.unitPrice,
         storeName: store.name
       })),
-      status: 'Menunggu Konfirmasi Penjual',
+      status: 'Berhasil',
     };
 
     // Update history
@@ -666,14 +636,14 @@ function MainKantinApp({
       return next;
     });
 
-    // Tutup modal bayar dan buka modal bukti pembayaran (dengan wajib upload bukti & tombol WhatsApp)
+    // Tutup modal bayar, buka modal bukti pembayaran, dan arahkan otomatis ke WhatsApp toko
     setPayingStore(null);
     setIsProcessingPayment(false);
-    setPaymentProofPreview(null);
     setReceiptModal(transaction);
+    openWhatsApp(transaction, userEmail);
 
     setSuccessPopup(
-      `Pesanan ${store.name} dicatat (${formatRupiah(total)}). Status: Menunggu Konfirmasi Penjual. Unggah bukti transfer lalu kirim ke WhatsApp toko.`
+      `Pembayaran QRIS ${store.name} Berhasil! (${formatRupiah(total)}). Mengarahkan ke WhatsApp toko...`
     );
   };
 
@@ -721,8 +691,8 @@ function MainKantinApp({
                   {payingStore.store.qrisImage ? (
                     <img
                       src={payingStore.store.qrisImage}
-                      alt={`QRIS Resmi ${payingStore.store.name}`}
-                      className="qris-official-image"
+                      alt={`QRIS ${payingStore.store.name}`}
+                      style={{ width: '100%', maxWidth: '240px', borderRadius: '10px', display: 'block' }}
                     />
                   ) : (
                     <QrisVisual storeName={payingStore.store.name} />
@@ -734,25 +704,6 @@ function MainKantinApp({
               <div className="qris-amount-box">
                 <span>Total Tagihan Toko:</span>
                 <strong>{formatRupiah(payingStore.total)}</strong>
-              </div>
-
-              <div className="qris-utility-actions">
-                {payingStore.store.qrisImage && (
-                  <a
-                    href={payingStore.store.qrisImage}
-                    download={`qris-${payingStore.store.id}.jpg`}
-                    className="btn-qris-utility"
-                  >
-                    ⬇ Unduh QRIS
-                  </a>
-                )}
-                <button
-                  type="button"
-                  className="btn-qris-utility"
-                  onClick={() => handleCopyAmount(payingStore.total)}
-                >
-                  {copiedAmount ? '✓ Nominal Disalin' : '📋 Salin Nominal'}
-                </button>
               </div>
 
               <div className={`qris-timer ${qrisTimeLeft === 0 ? 'expired' : ''}`}>
@@ -799,7 +750,7 @@ function MainKantinApp({
         >
           <div className="receipt-modal-card">
             <div className="receipt-top-banner">
-              <h3>⏳ Menunggu Konfirmasi Penjual</h3>
+              <h3>🎉 Pembayaran Berhasil!</h3>
               <button
                 onClick={() => setReceiptModal(null)}
                 style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '20px', cursor: 'pointer' }}
@@ -825,8 +776,8 @@ function MainKantinApp({
                 </div>
                 <div className="receipt-row">
                   <span>Status:</span>
-                  <span className="history-status" style={{ background: '#fef3c7', color: '#b45309', fontWeight: 800 }}>
-                    MENUNGGU KONFIRMASI PENJUAL
+                  <span className="history-status" style={{ background: '#dcfce7', color: '#15803d', fontWeight: 800 }}>
+                    LUNAS (QRIS)
                   </span>
                 </div>
 
@@ -834,7 +785,7 @@ function MainKantinApp({
                   <span style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>Rincian Menu:</span>
                   {receiptModal.items.map((it, idx) => (
                     <div key={idx} className="receipt-item-line">
-                      <span>{it.name} ({it.qty} x {formatRupiah(it.price)})</span>
+                      <span>{it.name} x{it.qty}</span>
                       <strong>{formatRupiah(it.price * it.qty)}</strong>
                     </div>
                   ))}
@@ -846,41 +797,12 @@ function MainKantinApp({
                 </div>
               </div>
 
-              <div className="proof-upload-box">
-                <label htmlFor="payment-proof-input" className="proof-upload-label">
-                  📸 Unggah Screenshot Bukti Transfer QRIS <span style={{ color: '#dc2626' }}>*Wajib</span>
-                </label>
-                <input
-                  id="payment-proof-input"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleProofUpload}
-                  className="proof-file-input"
-                />
-                {paymentProofPreview ? (
-                  <div className="proof-preview-wrap">
-                    <img src={paymentProofPreview} alt="Preview bukti transfer QRIS" className="proof-preview-img" />
-                    <button
-                      type="button"
-                      className="proof-remove-btn"
-                      onClick={() => setPaymentProofPreview(null)}
-                    >
-                      Ganti / Hapus Foto
-                    </button>
-                  </div>
-                ) : (
-                  <p className="proof-hint">
-                    Tombol WhatsApp akan terbuka setelah Anda mengunggah foto screenshot bukti transfer.
-                  </p>
-                )}
-              </div>
-
               <div className="wa-notice-box">
                 <span style={{ fontSize: '20px' }}>📲</span>
                 <div>
                   <strong>Kirim Bukti ke WhatsApp Penjual</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#15803d' }}>
-                    Kirimkan rincian pesanan dan foto bukti bayar ke WhatsApp <b>{receiptModal.storeOwner}</b> (+{sanitizeWhatsAppNumber(receiptModal.storePhone)}) agar pesanan segera diproses!
+                    Kirimkan rincian pesanan dan bukti bayar ke nomor WhatsApp <b>{receiptModal.storeOwner}</b> (+{sanitizeWhatsAppNumber(receiptModal.storePhone)}) agar pesanan langsung disiapkan!
                   </p>
                 </div>
               </div>
@@ -888,7 +810,6 @@ function MainKantinApp({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <button
                   className="btn-whatsapp"
-                  disabled={!paymentProofPreview}
                   onClick={() => openWhatsApp(receiptModal, userEmail)}
                 >
                   <span>💬</span>

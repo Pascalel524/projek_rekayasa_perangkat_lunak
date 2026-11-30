@@ -75,13 +75,13 @@ const SESSION_USER_ID_KEY = 'kantinonline_user_id';
 export const STORES: Store[] = [
   {
     id: 'store-1',
-    name: 'Stand Kebab & Burger Middle East',
+    name: 'Kantin Ibu Yani',
     category: 'Fast Food',
     rating: 4.8,
     estimate: '10–15 menit',
     emoji: '🌯',
     description: 'Kebab daging sapi, burger, dan hotdog dengan saus rempah khas.',
-    owner: 'Pak Farhan',
+    owner: 'Ibu Yani',
     location: 'Kantin Utama - Stand #01',
     phone: '6281234567801',
     qrisNmid: 'ID1020304050601'
@@ -154,9 +154,12 @@ export const STORES: Store[] = [
 ];
 
 export const PRODUCTS: Product[] = [
-  { id: 'p-1', storeId: 'store-1', name: 'Kebab Original Beef (Large)', price: 15000, description: 'Kebab daging sapi panggang' },
-  { id: 'p-2', storeId: 'store-1', name: 'Kebab Keju Mozzarella', price: 18000 },
-  { id: 'p-3', storeId: 'store-1', name: 'Double Beef Burger', price: 22000 },
+  { id: 'p-1', storeId: 'store-1', name: 'Kebab Ayam', price: 16000 },
+  { id: 'p-2', storeId: 'store-1', name: 'Kebab Sapi', price: 16000 },
+  { id: 'p-3', storeId: 'store-1', name: 'Kebab Sosis Ayam Keju', price: 16000 },
+  { id: 'p-14', storeId: 'store-1', name: 'Kebab Sapi Keju', price: 18000 },
+  { id: 'p-15', storeId: 'store-1', name: 'Hamburger', price: 20000 },
+  { id: 'p-16', storeId: 'store-1', name: 'Hotdog', price: 18000 },
   { id: 'p-4', storeId: 'store-2', name: 'Nasi Ayam Geprek Sambal Korek', price: 15000 },
   { id: 'p-5', storeId: 'store-2', name: 'Nasi Ayam Geprek Keju Melt', price: 19000 },
   { id: 'p-6', storeId: 'store-3', name: 'Es Kopi Susu Aren', price: 12000 },
